@@ -87,7 +87,7 @@ async function hp(p,salt){const t=salt+":"+p;if(window.crypto&&crypto.subtle){co
 function armIdle(){clearTimeout(idle);idle=setTimeout(()=>{unlocked=false;if(tab!=="uscite")render()},18e4)}
 function vLock(){
   const msg=pinMsg?`<div class="err" role="alert">${esc(pinMsg)}</div>`:"";
-  if(!S.pin)return`<div class="note" style="margin-top:8px"><b>Area riservata all’insegnante.</b> Crea un PIN da 4 a 6 cifre: servirà per aprire Registro e Classe. Fallo prima di dare il tablet agli alunni.</div>${pinIn("p1","Nuovo PIN")}${pinIn("p2","Ripeti il PIN")}${msg}<div class="row"><button class="b" data-a="setpin">Imposta PIN</button></div>`;
+  if(!S.pin)return`<div class="note" style="margin-top:8px"><b>Area riservata all’insegnante.</b> Crea un PIN da 4 a 6 cifre: servirà per aprire la scheda Classe. Fallo prima di dare il tablet agli alunni.</div>${pinIn("p1","Nuovo PIN")}${pinIn("p2","Ripeti il PIN")}${msg}<div class="row"><button class="b" data-a="setpin">Imposta PIN</button></div>`;
   return`<div class="note" style="margin-top:8px"><b>Area riservata all’insegnante.</b> Inserisci il PIN per aprire questa sezione.</div>${pinIn("p1","PIN")}${msg}<div class="row"><button class="b" data-a="unlock">Sblocca</button></div>`;
 }
 function vUscite(){
@@ -98,14 +98,14 @@ function vUscite(){
 }
 function vReg(){
   const rows=S.log.filter(e=>sameDay(e.o,Date.now())).sort((a,b)=>b.o-a.o);
-  return lockBar()+`<h2>Registro di oggi · ${rows.length} uscite</h2>${rows.length?`<div class="sc"><table><thead><tr><th>Alunno</th><th>Uscita</th><th>Rientro</th><th>Durata</th></tr></thead><tbody>${rows.map(e=>`<tr><td>${esc(e.n)}</td><td>${ft(e.o)}</td><td>${e.i?ft(e.i):"<b>fuori</b>"}</td><td>${mins(e.o,e.i)} min</td></tr>`).join("")}</tbody></table></div>`:`<div class="none">Nessuna uscita registrata oggi.</div>`}<div class="row"><button class="b" data-a="copy">Copia il registro di oggi</button></div><div class="note">“Copia” mette la tabella negli appunti: puoi incollarla in un foglio di calcolo o in un documento.</div>`;
+  return`<h2>Registro di oggi · ${rows.length} uscite</h2>${rows.length?`<div class="sc"><table><thead><tr><th>Alunno</th><th>Uscita</th><th>Rientro</th><th>Durata</th></tr></thead><tbody>${rows.map(e=>`<tr><td>${esc(e.n)}</td><td>${ft(e.o)}</td><td>${e.i?ft(e.i):"<b>fuori</b>"}</td><td>${mins(e.o,e.i)} min</td></tr>`).join("")}</tbody></table></div>`:`<div class="none">Nessuna uscita registrata oggi.</div>`}<div class="row"><button class="b" data-a="copy">Copia il registro di oggi</button></div><div class="note">“Copia” mette la tabella negli appunti: puoi incollarla in un foglio di calcolo o in un documento.</div>`;
 }
 function vClasse(){
   return lockBar()+`<label for="c">Nome della classe</label><input id="c" value="${esc(S.cls)}"><label for="l">Elenco alunni (uno per riga, nel formato Cognome Nome)</label><textarea id="l">${esc(S.students.join("\n"))}</textarea><div class="row"><button class="b" data-a="saveC">Salva classe</button><button class="b ${conf?"":"d"}" data-a="wipe" ${conf?'style="background:var(--kof);border-color:var(--kof);color:var(--bg)"':""}>${conf?"Conferma: cancella tutto il registro":"Cancella il registro"}</button></div><h2>PIN dell’insegnante</h2>${pinIn("np1","Nuovo PIN (4-6 cifre)")}${pinIn("np2","Ripeti il nuovo PIN")}${pinMsg?`<div class="err" role="alert">${esc(pinMsg)}</div>`:""}<div class="row"><button class="b o" data-a="chpin">Cambia PIN</button></div><div class="note"><b>Privacy.</b> I dati restano solo su questo tablet e le uscite più vecchie di 30 giorni vengono cancellate da sole. Prima di usarla con gli alunni, concorda con il dirigente e con il responsabile della protezione dei dati (DPO) della scuola la gestione e l’informativa.</div>`;
 }
 function render(){
   const names={uscite:"Uscite",reg:"Registro",classe:"Classe"};
-  const v=tab==="uscite"?vUscite():!unlocked?vLock():tab==="reg"?vReg():vClasse();
+  const v=tab==="uscite"?vUscite():tab==="reg"?vReg():!unlocked?vLock():vClasse();
   const d=new Date().toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long"});
   root.innerHTML=`<header><h1>${esc(S.cls)}</h1><small>${d}</small></header><main>${v}</main><nav>${Object.keys(names).map(k=>`<button data-a="tab" data-k="${k}" ${k===tab?'aria-current="page"':""}>${names[k]}</button>`).join("")}</nav><div id="toast" role="status"><span></span><button data-a="undo">Annulla</button></div>`;
 }
@@ -140,7 +140,7 @@ root.addEventListener("click",async e=>{
   else if(a==="saveC"){S.cls=document.getElementById("c").value.trim()||"Classe";S.students=document.getElementById("l").value.split("\n").map(x=>x.trim()).filter(Boolean);save();render();toast("Classe salvata")}
   else if(a==="wipe"){if(!conf){conf=true;render()}else{S.log=[];conf=false;save();render();toast("Registro cancellato")}}
 });
-setInterval(()=>{if(tab==="uscite"||(tab==="reg"&&unlocked))render()},30000);
+setInterval(()=>{if(tab==="uscite"||tab==="reg")render()},30000);
 root.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches&&e.target.matches("input[type=password]")){const x=root.querySelector('[data-a="unlock"],[data-a="setpin"]');if(x)x.click()}});
 render();
 </script>
