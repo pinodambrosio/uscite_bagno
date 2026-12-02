@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2F4AB8">
+<title>Uscite in classe</title>
+<style>
+:root{--bg:#F4F6FB;--card:#fff;--ink:#161B33;--mut:#586079;--line:#E0E4F0;--ac:#2F4AB8;--onac:#fff;--soft:#E8EDFF;--okf:#1B6B43;--okb:#E3F5EA;--wf:#8A5A00;--wb:#FFF0D1;--kof:#A12B1A;--kob:#FDE8E4;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1220;--card:#1A1F33;--ink:#ECEFFA;--mut:#A3ABC6;--line:#2C3250;--ac:#8FA6FF;--onac:#0B1030;--soft:#232B52;--okf:#7BDCA4;--okb:#17372A;--wf:#F5C46B;--wb:#3A2E10;--kof:#FF9E8F;--kob:#3D1D19;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0F1220;--card:#1A1F33;--ink:#ECEFFA;--mut:#A3ABC6;--line:#2C3250;--ac:#8FA6FF;--onac:#0B1030;--soft:#232B52;--okf:#7BDCA4;--okb:#17372A;--wf:#F5C46B;--wb:#3A2E10;--kof:#FF9E8F;--kob:#3D1D19;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+#app{height:100%;max-width:960px;margin:0 auto;display:flex;flex-direction:column;position:relative}
+header{padding:16px 20px 8px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+header h1{margin:0;font-size:26px;letter-spacing:-.4px}
+header small{color:var(--mut);font-weight:600;font-size:14px}
+main{flex:1;overflow-y:auto;padding:4px 20px 20px}
+nav{display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px 8px}
+nav button{flex:1;min-height:56px;background:none;border:0;color:var(--mut);font-size:15px;font-weight:600}
+nav button[aria-current="page"]{color:var(--ac);box-shadow:inset 0 3px 0 var(--ac)}
+h2{font-size:15px;margin:16px 0 10px;color:var(--mut);text-transform:uppercase;letter-spacing:.5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.st{min-height:72px;border-radius:16px;border:1.5px solid var(--line);background:var(--card);text-align:left;padding:12px 14px;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.st b{font-size:17px}
+.st span{font-size:13px;color:var(--mut);font-weight:600}
+.st.out{background:var(--wb);border-color:var(--wf)}
+.st.out span{color:var(--wf)}
+.st.late{background:var(--kob);border-color:var(--kof)}
+.st.late span{color:var(--kof)}
+.cnt{display:inline-block;margin-left:6px;font-size:12px;font-weight:700;background:var(--soft);color:var(--ac);padding:2px 8px;border-radius:99px}
+.none{color:var(--mut);font-size:15px;padding:6px 2px}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:14px;overflow:hidden}
+th,td{text-align:left;padding:12px 14px;font-size:15px;border-bottom:1px solid var(--line)}
+th{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.4px}
+.sc{overflow-x:auto}
+.b{min-height:48px;padding:0 20px;border-radius:12px;font-weight:600;font-size:16px;border:1.5px solid var(--ac);background:var(--ac);color:var(--onac)}
+.b.o{background:transparent;color:var(--ac)}
+.b.d{background:transparent;color:var(--kof);border-color:var(--kof)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+label{display:block;font-size:13px;font-weight:600;color:var(--mut);margin:14px 0 6px}
+input,textarea{width:100%;border-radius:12px;border:1.5px solid var(--line);background:var(--card);padding:12px}
+textarea{min-height:240px;line-height:1.5}
+.note{background:var(--soft);color:var(--ink);border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.5;margin-top:16px}
+#toast{position:absolute;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 8px 8px 16px;border-radius:12px;font-size:15px;font-weight:600;display:none;align-items:center;gap:10px;max-width:92%}
+#toast.on{display:flex}
+#toast button{min-height:40px;background:transparent;border:1.5px solid var(--bg);color:var(--bg);border-radius:10px;padding:0 14px;font-weight:600}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const KEY="uscite-classe-v1",KEEP=30*864e5,LATE=10;
+const demo=["Bianchi Marco","Conti Giulia","De Luca Andrea","Esposito Sara","Ferrari Luca","Greco Elena","Marino Paolo","Neri Chiara","Pellegrini Davide","Rinaldi Sofia"];
+let S={cls:"Classe 2B",students:demo,log:[]};
+try{const r=JSON.parse(localStorage.getItem(KEY)||"null");if(r&&r.students)S=r}catch(e){}
+S.log=S.log.filter(e=>Date.now()-e.o<KEEP);
+let tab="uscite",last=null,tt,conf=false;
+const root=document.getElementById("app");
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ft=t=>new Date(t).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"});
+const sameDay=(a,b)=>new Date(a).toDateString()===new Date(b).toDateString();
+const mins=(a,b)=>Math.max(0,Math.round(((b||Date.now())-a)/6e4));
+const openOf=n=>S.log.find(e=>e.n===n&&!e.i);
+const todayCount=n=>S.log.filter(e=>e.n===n&&sameDay(e.o,Date.now())).length;
+function toast(msg,undo){const t=document.getElementById("toast");t.firstChild.textContent=msg;t.querySelector("button").style.display=undo?"":"none";t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),6000)}
+function tap(n){
+  const o=openOf(n);let msg;
+  if(o){o.i=Date.now();last={t:"in",n,ref:o};msg=n+" è rientrato alle "+ft(o.i)}
+  else{const e={n,o:Date.now(),i:null};S.log.push(e);last={t:"out",n,ref:e};msg=n+" è uscito alle "+ft(e.o)}
+  save();render();toast(msg,true);
+}
+function undo(){
+  if(!last)return;
+  if(last.t==="out")S.log=S.log.filter(e=>e!==last.ref);else last.ref.i=null;
+  last=null;save();render();document.getElementById("toast").classList.remove("on");
+}
+function vUscite(){
+  const out=S.students.filter(openOf);
+  const btn=n=>{const o=openOf(n),c=todayCount(n);const m=o?mins(o.o):0;
+    return`<button class="st ${o?(m>=LATE?"late":"out"):""}" data-a="tap" data-n="${esc(n)}"><b>${esc(n)}${c?`<span class="cnt" title="uscite oggi">${c}</span>`:""}</b><span>${o?`Fuori dalle ${ft(o.o)} · ${m} min · tocca per il rientro`:"In classe"}</span></button>`};
+  return`<h2>Fuori dalla classe (${out.length})</h2>${out.length?`<div class="grid">${out.map(btn).join("")}</div>`:`<div class="none">Nessuno è fuori.</div>`}<h2>Tutta la classe</h2><div class="grid">${S.students.filter(n=>!openOf(n)).map(btn).join("")}</div>`;
+}
+function vReg(){
+  const rows=S.log.filter(e=>sameDay(e.o,Date.now())).sort((a,b)=>b.o-a.o);
+  return`<h2>Registro di oggi · ${rows.length} uscite</h2>${rows.length?`<div class="sc"><table><thead><tr><th>Alunno</th><th>Uscita</th><th>Rientro</th><th>Durata</th></tr></thead><tbody>${rows.map(e=>`<tr><td>${esc(e.n)}</td><td>${ft(e.o)}</td><td>${e.i?ft(e.i):"<b>fuori</b>"}</td><td>${mins(e.o,e.i)} min</td></tr>`).join("")}</tbody></table></div>`:`<div class="none">Nessuna uscita registrata oggi.</div>`}<div class="row"><button class="b" data-a="copy">Copia il registro di oggi</button></div><div class="note">“Copia” mette la tabella negli appunti: puoi incollarla in un foglio di calcolo o in un documento.</div>`;
+}
+function vClasse(){
+  return`<label for="c">Nome della classe</label><input id="c" value="${esc(S.cls)}"><label for="l">Elenco alunni (uno per riga, nel formato Cognome Nome)</label><textarea id="l">${esc(S.students.join("\n"))}</textarea><div class="row"><button class="b" data-a="saveC">Salva classe</button><button class="b ${conf?"":"d"}" data-a="wipe" ${conf?'style="background:var(--kof);border-color:var(--kof);color:var(--bg)"':""}>${conf?"Conferma: cancella tutto il registro":"Cancella il registro"}</button></div><div class="note"><b>Privacy.</b> I dati restano solo su questo tablet e le uscite più vecchie di 30 giorni vengono cancellate da sole. Prima di usarla con gli alunni, concorda con il dirigente e con il responsabile della protezione dei dati (DPO) della scuola la gestione e l’informativa.</div>`;
+}
+function render(){
+  const names={uscite:"Uscite",reg:"Registro",classe:"Classe"};
+  const v=tab==="uscite"?vUscite():tab==="reg"?vReg():vClasse();
+  const d=new Date().toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long"});
+  root.innerHTML=`<header><h1>${esc(S.cls)}</h1><small>${d}</small></header><main>${v}</main><nav>${Object.keys(names).map(k=>`<button data-a="tab" data-k="${k}" ${k===tab?'aria-current="page"':""}>${names[k]}</button>`).join("")}</nav><div id="toast" role="status"><span></span><button data-a="undo">Annulla</button></div>`;
+}
+function copy(){
+  const rows=S.log.filter(e=>sameDay(e.o,Date.now())).sort((a,b)=>a.o-b.o);
+  const d=new Date().toLocaleDateString("it-IT");
+  const t=["Data\tAlunno\tUscita\tRientro\tMinuti"].concat(rows.map(e=>[d,e.n,ft(e.o),e.i?ft(e.i):"",mins(e.o,e.i)].join("\t"))).join("\n");
+  const ok=()=>toast("Registro copiato negli appunti");
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,()=>toast("Copia non riuscita"));
+  else{const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy");ok()}catch(e){toast("Copia non riuscita")}a.remove()}
+}
+root.addEventListener("click",e=>{
+  const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a;
+  if(a==="tab"){tab=b.dataset.k;conf=false;render()}
+  else if(a==="tap")tap(b.dataset.n);
+  else if(a==="undo")undo();
+  else if(a==="copy")copy();
+  else if(a==="saveC"){S.cls=document.getElementById("c").value.trim()||"Classe";S.students=document.getElementById("l").value.split("\n").map(x=>x.trim()).filter(Boolean);save();render();toast("Classe salvata")}
+  else if(a==="wipe"){if(!conf){conf=true;render()}else{S.log=[];conf=false;save();render();toast("Registro cancellato")}}
+});
+setInterval(()=>{if(tab!=="classe")render()},30000);
+render();
+</script>
+</body>
+</html>
